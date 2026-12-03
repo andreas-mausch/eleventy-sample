@@ -1,6 +1,6 @@
 import { execSync } from "child_process"
 
-function renderSync(code) {
+function renderSync(code, svgId) {
   /*
     This is a bad hack. But it was the best solution I could find:
     - https://github.com/markslides/markdown-it-mermaid
@@ -15,7 +15,7 @@ function renderSync(code) {
     So creating a sub-process here is very heavy, but works reliable at least.
   */
 
-  return execSync("npx mmdc --puppeteerConfigFile=./mermaid-puppeteer-config.json --outputFormat=svg --input=- --output=-", {
+  return execSync(`npx mmdc --puppeteerConfigFile=./mermaid-puppeteer-config.json --outputFormat=svg --input=- --output=- --svgId=${svgId}`, {
     input: code
   })
 }
@@ -30,7 +30,7 @@ export default function markdownItMermaid(md, _options = {}) {
     const info = token.info.trim()
 
     if (info === "mermaid") {
-      const processed = renderSync(token.content)
+      const processed = renderSync(token.content, `mermaid-${idx}`)
       return `<div class="mermaid-rendered-svg">${processed}</div>`
     }
 
